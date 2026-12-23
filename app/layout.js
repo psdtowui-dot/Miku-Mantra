@@ -1,5 +1,6 @@
 import './globals.css'
 import Script from 'next/script'
+import { headers } from 'next/headers'
 import { Providers } from './providers'
 import { Toaster } from 'sonner'
 import AIChatMount from '@/components/site/ai-chat-mount'
@@ -70,11 +71,13 @@ export async function generateMetadata() {
 }
 
 export default async function RootLayout({ children }) {
-  const [headerData, footerData, siteSettingsData] = await Promise.all([
+  const [headerList, headerData, footerData, siteSettingsData] = await Promise.all([
+    headers(),
     getHeaderData(),
     getFooterData(),
     getSiteSettings()
   ]);
+  const nonce = headerList.get('x-nonce') || undefined;
   const siteUrl = getCanonicalBaseUrl(siteSettingsData);
   const siteName = siteSettingsData.siteName || footerData?.company?.name || 'MikuMantra Fine Jewellery';
   const effectiveLogo = siteSettingsData?.logo || headerData?.logo?.image || footerData?.company?.logo || '/logo.png';
@@ -97,6 +100,7 @@ export default async function RootLayout({ children }) {
       <head>
         {/* Google Consent Mode v2 & Google Tag Manager (GTM-5KLNQX63) */}
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: `
               window.dataLayer = window.dataLayer || [];
@@ -134,7 +138,11 @@ export default async function RootLayout({ children }) {
               (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
               new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
               j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+              'https://www.googletagmanager.com/gtm.js?id='+i+dl;
+              var n=d.currentScript&&(d.currentScript.nonce||d.currentScript.getAttribute('nonce'));
+              if(!n){var ns=d.querySelector('script[nonce]');n=ns&&(ns.nonce||ns.getAttribute('nonce'));}
+              if(n)j.setAttribute('nonce',n);
+              f.parentNode.insertBefore(j,f);
               })(window,document,'script','dataLayer','${effectiveGtmId}');
             `,
           }}
@@ -144,7 +152,7 @@ export default async function RootLayout({ children }) {
         <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
         <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
         <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" media="print" onLoad="this.media='all'" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" />
         <noscript>
           <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" />
         </noscript>
@@ -166,7 +174,7 @@ export default async function RootLayout({ children }) {
             />
           </noscript>
         ) : null}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+        <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <AnalyticsProvider>
           <Providers>
             <Navbar initialData={headerData} />
@@ -176,8 +184,8 @@ export default async function RootLayout({ children }) {
         </AnalyticsProvider>
         <AIChatMount />
         <Toaster position="top-center" richColors />
-        <Script src="https://accounts.google.com/gsi/client" strategy="lazyOnload" />
-        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+        <Script src="https://accounts.google.com/gsi/client" strategy="lazyOnload" nonce={nonce} />
+        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" nonce={nonce} />
       </body>
     </html>
   )
