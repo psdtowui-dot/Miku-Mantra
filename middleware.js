@@ -21,34 +21,6 @@ function generateNonce() {
  */
 function buildCspHeader(nonce) {
   const isDev = process.env.NODE_ENV === 'development';
-  const hasGoogleAds = Boolean((process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || '').trim());
-
-  const googleAdsScriptDomains = hasGoogleAds
-    ? [
-        'https://www.googleadservices.com',
-        'https://googleads.g.doubleclick.net',
-        'https://pagead2.googlesyndication.com',
-        'https://ad.doubleclick.net',
-      ]
-    : [];
-
-  const googleAdsConnectDomains = hasGoogleAds
-    ? [
-        'https://www.googleadservices.com',
-        'https://googleads.g.doubleclick.net',
-        'https://pagead2.googlesyndication.com',
-        'https://ad.doubleclick.net',
-      ]
-    : [];
-
-  const googleAdsFrameDomains = hasGoogleAds
-    ? [
-        'https://www.googleadservices.com',
-        'https://googleads.g.doubleclick.net',
-        'https://pagead2.googlesyndication.com',
-        'https://ad.doubleclick.net',
-      ]
-    : [];
 
   const scriptSources = [
     "'self'",
@@ -60,9 +32,12 @@ function buildCspHeader(nonce) {
     'https://*.google-analytics.com',
     'https://www.google.com',
     'https://tagassistant.google.com',
+    'https://www.googleadservices.com',
+    'https://googleads.g.doubleclick.net',
+    'https://pagead2.googlesyndication.com',
+    'https://ad.doubleclick.net',
     'https://checkout.razorpay.com',
     'https://accounts.google.com',
-    ...googleAdsScriptDomains,
   ];
 
   const connectSources = [
@@ -80,8 +55,11 @@ function buildCspHeader(nonce) {
     'https://*.analytics.google.com',
     'https://www.google.com',
     'https://stats.g.doubleclick.net',
+    'https://www.googleadservices.com',
+    'https://googleads.g.doubleclick.net',
+    'https://pagead2.googlesyndication.com',
+    'https://ad.doubleclick.net',
     'https://tagassistant.google.com',
-    ...googleAdsConnectDomains,
   ];
 
   const frameSources = [
@@ -91,8 +69,11 @@ function buildCspHeader(nonce) {
     'https://www.googletagmanager.com',
     'https://*.googletagmanager.com',
     'https://www.google.com',
+    'https://www.googleadservices.com',
+    'https://googleads.g.doubleclick.net',
+    'https://pagead2.googlesyndication.com',
+    'https://ad.doubleclick.net',
     'https://tagassistant.google.com',
-    ...googleAdsFrameDomains,
   ];
 
   const directives = [
